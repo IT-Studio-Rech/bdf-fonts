@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BDF Font Catalogue</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        h1 {
+            color: #4a5568;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .filters {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(240, 147, 251, 0.1));
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border: 1px solid rgba(118, 75, 162, 0.2);
+            backdrop-filter: blur(5px);
+        }
+        .filter-row {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .filter-group label {
+            font-weight: bold;
+            color: #4a5568;
+        }
+        .filter-group input, .filter-group select {
+            padding: 8px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.9);
+        }
+        .filter-group input:focus, .filter-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        .clear-filters {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: transform 0.2s;
+        }
+        .clear-filters:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        .results-info {
+            margin: 10px 0;
+            font-weight: bold;
+            color: #4a5568;
+        }
+        .font-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+        .font-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(118, 75, 162, 0.2);
+            border-radius: 16px;
+            padding: 20px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .font-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.2);
+        }
+        .font-card.hidden {
+            display: none;
+        }
+        .font-name {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #4a5568;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .anchor-link {
+            font-size: 0.7em;
+            color: #667eea;
+            text-decoration: none;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+        .anchor-link:hover {
+            opacity: 1;
+        }
+        .font-descriptor {
+            font-size: 0.8em;
+            color: #6b7280;
+            font-family: monospace;
+            margin-bottom: 10px;
+            word-break: break-all;
+            background: rgba(102, 126, 234, 0.05);
+            padding: 5px 8px;
+            border-radius: 6px;
+        }
+        .font-preview {
+            text-align: center;
+            margin: 15px 0;
+        }
+        .font-preview img {
+            max-width: 100%;
+            border: 1px solid rgba(118, 75, 162, 0.2);
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .metadata-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 0.9em;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .metadata-table th,
+        .metadata-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(118, 75, 162, 0.1);
+        }
+        .metadata-table th {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(240, 147, 251, 0.1));
+            font-weight: bold;
+            width: 40%;
+            color: #4a5568;
+        }
+        .metadata-table td {
+            background: rgba(255, 255, 255, 0.5);
+        }
+        .metadata-table tr:last-child th,
+        .metadata-table tr:last-child td {
+            border-bottom: none;
+        }
+        .download-link {
+            display: inline-block;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-weight: 500;
+            transition: transform 0.2s;
+        }
+        .download-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(240, 147, 251, 0.4);
+        }
+        .generated-info {
+            color: #6b7280;
+            font-size: 0.9em;
+            text-align: center;
+            margin-top: 40px;
+            border-top: 1px solid rgba(118, 75, 162, 0.2);
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>BDF Font Catalogue</h1>
+        <p>A collection of 57 bitmap fonts in BDF format.</p>
+        
+        <div class="filters">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label for="searchText">Search:</label>
+                    <input type="text" id="searchText" placeholder="Search font names..." style="min-width: 200px;">
+                </div>
+                <div class="filter-group">
+                    <label for="spacingFilter">Spacing:</label>
+                    <select id="spacingFilter">
+                        <option value="">All</option>
+                        <option value="Monospace">Monospace</option>
+                        <option value="Proportional">Proportional</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <input type="checkbox" id="boldFilter">
+                    <label for="boldFilter">Bold fonts only</label>
+                </div>
+                <div class="filter-group">
+                    <input type="checkbox" id="italicFilter">
+                    <label for="italicFilter">Italic fonts only</label>
+                </div>
+                <button class="clear-filters" onclick="clearAllFilters()">Clear Filters</button>
+            </div>
+        </div>
+        
+        <div class="results-info" id="resultsInfo">
+            Showing 57 fonts
+        </div>
+        
+        <div class="font-grid" id="fontGrid">
+
+            <div class="font-card" 
+                 id="10x20"
+                 data-filename="10x20.bdf" 
+                 data-fontname="-misc-fixed-medium-r-normal--20-200-75-75-c-100-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    10x20
+                    <a href="#10x20" class="anchor-link" onclick="copyAnchorLink('10x20')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-Misc-Fixed-Medium-R-Normal--20-200-75-75-C-100-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/10x20.bdf.png" alt="Preview of 10x20.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>10x20.bdf</td></tr>
+                    <tr><th>File Size</th><td>951.8 KB</td></tr>
+                    <tr><th>Characters</th><td>5205</td></tr>
+                    <tr><th>Size</th><td>20px / 20pt / 10x20</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Copyright</th><td>Public domain font.  Share and enjoy.</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/10x20.bdf" class="download-link" download>Download 10x20.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="4x6"
+                 data-filename="4x6.bdf" 
+                 data-fontname="-misc-fixed-medium-r-normal--6-60-75-75-c-40-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    4x6
+                    <a href="#4x6" class="anchor-link" onclick="copyAnchorLink('4x6')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-Misc-Fixed-Medium-R-Normal--6-60-75-75-C-40-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/4x6.bdf.png" alt="Preview of 4x6.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>4x6.bdf</td></tr>
+                    <tr><th>File Size</th><td>92.1 KB</td></tr>
+                    <tr><th>Characters</th><td>919</td></tr>
+                    <tr><th>Size</th><td>6px / 6pt / 4x6</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Copyright</th><td>Public domain font.  Share and enjoy.</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/4x6.bdf" class="download-link" download>Download 4x6.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="5x7"
+                 data-filename="5x7.bdf" 
+                 data-fontname="-misc-fixed-medium-r-normal--7-70-75-75-c-50-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    5x7
+                    <a href="#5x7" class="anchor-link" onclick="copyAnchorLink('5x7')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-Misc-Fixed-Medium-R-Normal--7-70-75-75-C-50-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/5x7.bdf.png" alt="Preview of 5x7.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>5x7.bdf</td></tr>
+                    <tr><th>File Size</th><td>190.2 KB</td></tr>
+                    <tr><th>Characters</th><td>1848</td></tr>
+                    <tr><th>Size</th><td>7px / 7pt / 5x7</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Copyright</th><td>Public domain font.  Share and enjoy.</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/5x7.bdf" class="download-link" download>Download 5x7.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="5x8"
+                 data-filename="5x8.bdf" 
+                 data-fontname="-misc-fixed-medium-r-normal--8-80-75-75-c-50-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    5x8
+                    <a href="#5x8" class="anchor-link" onclick="copyAnchorLink('5x8')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-Misc-Fixed-Medium-R-Normal--8-80-75-75-C-50-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/5x8.bdf.png" alt="Preview of 5x8.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>5x8.bdf</td></tr>
+                    <tr><th>File Size</th><td>151.3 KB</td></tr>
+                    <tr><th>Characters</th><td>1426</td></tr>
+                    <tr><th>Size</th><td>8px / 11pt / 5x8</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Copyright</th><td>Public domain font.  Share and enjoy.</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/5x8.bdf" class="download-link" download>Download 5x8.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="6x10"
+                 data-filename="6x10.bdf" 
+                 data-fontname="-misc-fixed-medium-r-normal--10-100-75-75-c-60-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    6x10
+                    <a href="#6x10" class="anchor-link" onclick="copyAnchorLink('6x10')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-Misc-Fixed-Medium-R-Normal--10-100-75-75-C-60-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/6x10.bdf.png" alt="Preview of 6x10.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>6x10.bdf</td></tr>
+                    <tr><th>File Size</th><td>206.1 KB</td></tr>
+                    <tr><th>Characters</th><td>1824</td></tr>
+                    <tr><th>Size</th><td>10px / 10pt / 6x10</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Copyright</th><td>Public domain terminal emulator font.  Share and enjoy.</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/6x10.bdf" class="download-link" download>Download 6x10.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="6x12"
+                 data-filename="6x12.bdf" 
+                 data-fontname="-misc-fixed-medium-r-semicondensed--12-110-75-75-c-60-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    6x12
+                    <a href="#6x12" class="anchor-link" onclick="copyAnchorLink('6x12')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-Misc-Fixed-Medium-R-SemiCondensed--12-110-75-75-C-60-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/6x12.bdf.png" alt="Preview of 6x12.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>6x12.bdf</td></tr>
+                    <tr><th>File Size</th><td>536.8 KB</td></tr>
+                    <tr><th>Characters</th><td>4531</td></tr>
+                    <tr><th>Size</th><td>12px / 12pt / 6x12</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Copyright</th><td>Public domain terminal emulator font.  Share and enjoy.</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/6x12.bdf" class="download-link" download>Download 6x12.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="6x13-slashzero-curvedl"
+                 data-filename="6x13-slashzero-curvedl.bdf" 
+                 data-fontname="-misc-fixed-medium-r-semicondensed--13-120-75-75-c-60-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    6x13-slashzero-curvedl
+                    <a href="#6x13-slashzero-curvedl" class="anchor-link" onclick="copyAnchorLink('6x13-slashzero-curvedl')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-Misc-Fixed-Medium-R-SemiCondensed--13-120-75-75-C-60-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <p><em>Preview not available</em></p>
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>6x13-slashzero-curvedl.bdf</td></tr>
+                    <tr><th>File Size</th><td>432.2 KB</td></tr>
+                    <tr><th>Characters</th><td>4111</td></tr>
+                    <tr><th>Size</th><td>13px / 12pt / 6x13</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Copyright</th><td>Public domain font.  Share and enjoy.</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/6x13-slashzero-curvedl.bdf" class="download-link" download>Download 6x13-slashzero-curvedl.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="6x13"
+                 data-filename="6x13.bdf" 
+                 data-fontname="-misc-fixed-medium-r-semicondensed--13-120-75-75-c-60-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    6x13
+                    <a href="#6x13" class="anchor-link" onclick="copyAnchorLink('6x13')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-Misc-Fixed-Medium-R-SemiCondensed--13-120-75-75-C-60-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/6x13.bdf.png" alt="Preview of 6x13.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>6x13.bdf</td></tr>
+                    <tr><th>File Size</th><td>500.1 KB</td></tr>
+                    <tr><th>Characters</th><td>4121</td></tr>
+                    <tr><th>Size</th><td>13px / 12pt / 6x13</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Copyright</th><td>Public domain font.  Share and enjoy.</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/6x13.bdf" class="download-link" download>Download 6x13.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="6x13b"
+                 data-filename="6x13b.bdf" 
+                 data-fontname="-misc-fixed-bold-r-semicondensed--13-120-75-75-c-60-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="true" 
+                 data-italic="false">
+                <div class="font-name">
+                    6x13B
+                    <a href="#6x13b" class="anchor-link" onclick="copyAnchorLink('6x13b')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-Misc-Fixed-Bold-R-SemiCondensed--13-120-75-75-C-60-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/6x13B.bdf.png" alt="Preview of 6x13B.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>6x13B.bdf</td></tr>
+                    <tr><th>File Size</th><td>155.7 KB</td></tr>
+                    <tr><th>Characters</th><td>1282</td></tr>
+                    <tr><th>Size</th><td>13px / 13pt / 6x13</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Bold</td></tr>
+                    <tr><th>Copyright</th><td>Public domain font.  Share and enjoy.</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/6x13B.bdf" class="download-link" download>Download 6x13B.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="6x13o"
+                 data-filename="6x13o.bdf" 
+                 data-fontname="-misc-fixed-medium-o-semicondensed--13-120-75-75-c-60-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="true">
+                <div class="font-name">
+                    6x13O
+                    <a href="#6x13o" class="anchor-link" onclick="copyAnchorLink('6x13o')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-Misc-Fixed-Medium-O-SemiCondensed--13-120-75-75-C-60-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/6x13O.bdf.png" alt="Preview of 6x13O.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>6x13O.bdf</td></tr>
+                    <tr><th>File Size</th><td>93.6 KB</td></tr>
+                    <tr><th>Characters</th><td>770</td></tr>
+                    <tr><th>Size</th><td>13px / 12pt / 6x13</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium Oblique</td></tr>
+                    <tr><th>Copyright</th><td>Public domain font.  Share and enjoy.</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/6x13O.bdf" class="download-link" download>Download 6x13O.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="6x9"
+                 data-filename="6x9.bdf" 
+                 data-fontname="-misc-fixed-medium-r-normal--9-90-75-75-c-60-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    6x9
+                    <a href="#6x9" class="anchor-link" onclick="copyAnchorLink('6x9')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-Misc-Fixed-Medium-R-Normal--9-90-75-75-C-60-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/6x9.bdf.png" alt="Preview of 6x9.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>6x9.bdf</td></tr>
+                    <tr><th>File Size</th><td>141.4 KB</td></tr>
+                    <tr><th>Characters</th><td>1296</td></tr>
+                    <tr><th>Size</th><td>9px / 9pt / 6x9</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Copyright</th><td>Public domain font.  Share and enjoy.</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/6x9.bdf" class="download-link" download>Download 6x9.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="7x13"
+                 data-filename="7x13.bdf" 
+                 data-fontname="-misc-fixed-medium-r-normal--13-120-75-75-c-70-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    7x13
+                    <a href="#7x13" class="anchor-link" onclick="copyAnchorLink('7x13')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-Misc-Fixed-Medium-R-Normal--13-120-75-75-C-70-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/7x13.bdf.png" alt="Preview of 7x13.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>7x13.bdf</td></tr>
+                    <tr><th>File Size</th><td>391.4 KB</td></tr>
+                    <tr><th>Characters</th><td>3226</td></tr>
+                    <tr><th>Size</th><td>13px / 13pt / 7x13</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Copyright</th><td>Public domain font.  Share and enjoy.</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/7x13.bdf" class="download-link" download>Download 7x13.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="7x13b"
+                 data-filename="7x13b.bdf" 
+                 data-fontname="-misc-fixed-bold-r-normal--13-120-75-75-c-70-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="true" 
+                 data-italic="false">
+                <div class="font-name">
+                    7x13B
+                    <a href="#7x13b" class="anchor-link" onclick="copyAnchorLink('7x13b')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-Misc-Fixed-Bold-R-Normal--13-120-75-75-C-70-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/7x13B.bdf.png" alt="Preview of 7x13B.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>7x13B.bdf</td></tr>
+                    <tr><th>File Size</th><td>121.8 KB</td></tr>
+                    <tr><th>Characters</th><td>1003</td></tr>
+                    <tr><th>Size</th><td>13px / 13pt / 7x13</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Bold</td></tr>
+                    <tr><th>Copyright</th><td>Public domain font.  Share and enjoy.</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/7x13B.bdf" class="download-link" download>Download 7x13B.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="7x13o"
+                 data-filename="7x13o.bdf" 
+                 data-fontname="-misc-fixed-medium-o-normal--13-120-75-75-c-70-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="true">
+                <div class="font-name">
+                    7x13O
+                    <a href="#7x13o" class="anchor-link" onclick="copyAnchorLink('7x13o')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-Misc-Fixed-Medium-O-Normal--13-120-75-75-C-70-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/7x13O.bdf.png" alt="Preview of 7x13O.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>7x13O.bdf</td></tr>
+                    <tr><th>File Size</th><td>101.0 KB</td></tr>
+                    <tr><th>Characters</th><td>831</td></tr>
+                    <tr><th>Size</th><td>13px / 13pt / 7x13</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium Oblique</td></tr>
+                    <tr><th>Copyright</th><td>Public domain font.  Share and enjoy.</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/7x13O.bdf" class="download-link" download>Download 7x13O.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="7x14"
+                 data-filename="7x14.bdf" 
+                 data-fontname="-misc-fixed-medium-r-normal--14-130-75-75-c-70-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    7x14
+                    <a href="#7x14" class="anchor-link" onclick="copyAnchorLink('7x14')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-Misc-Fixed-Medium-R-Normal--14-130-75-75-C-70-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/7x14.bdf.png" alt="Preview of 7x14.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>7x14.bdf</td></tr>
+                    <tr><th>File Size</th><td>320.2 KB</td></tr>
+                    <tr><th>Characters</th><td>2576</td></tr>
+                    <tr><th>Size</th><td>14px / 7pt / 7x14</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Copyright</th><td>Public domain font.  Share and enjoy.</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/7x14.bdf" class="download-link" download>Download 7x14.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="7x14b"
+                 data-filename="7x14b.bdf" 
+                 data-fontname="-misc-fixed-bold-r-normal--14-130-75-75-c-70-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="true" 
+                 data-italic="false">
+                <div class="font-name">
+                    7x14B
+                    <a href="#7x14b" class="anchor-link" onclick="copyAnchorLink('7x14b')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-Misc-Fixed-Bold-R-Normal--14-130-75-75-C-70-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/7x14B.bdf.png" alt="Preview of 7x14B.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>7x14B.bdf</td></tr>
+                    <tr><th>File Size</th><td>125.5 KB</td></tr>
+                    <tr><th>Characters</th><td>1009</td></tr>
+                    <tr><th>Size</th><td>14px / 7pt / 7x14</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Bold</td></tr>
+                    <tr><th>Copyright</th><td>Public domain font.  Share and enjoy.</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/7x14B.bdf" class="download-link" download>Download 7x14B.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="8x13"
+                 data-filename="8x13.bdf" 
+                 data-fontname="-misc-fixed-medium-r-normal--13-120-75-75-c-80-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    8x13
+                    <a href="#8x13" class="anchor-link" onclick="copyAnchorLink('8x13')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-Misc-Fixed-Medium-R-Normal--13-120-75-75-C-80-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/8x13.bdf.png" alt="Preview of 8x13.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>8x13.bdf</td></tr>
+                    <tr><th>File Size</th><td>449.2 KB</td></tr>
+                    <tr><th>Characters</th><td>3703</td></tr>
+                    <tr><th>Size</th><td>13px / 13pt / 8x13</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Copyright</th><td>Public domain font.  Share and enjoy.</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/8x13.bdf" class="download-link" download>Download 8x13.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="8x13b"
+                 data-filename="8x13b.bdf" 
+                 data-fontname="-misc-fixed-bold-r-normal--13-120-75-75-c-80-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="true" 
+                 data-italic="false">
+                <div class="font-name">
+                    8x13B
+                    <a href="#8x13b" class="anchor-link" onclick="copyAnchorLink('8x13b')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-Misc-Fixed-Bold-R-Normal--13-120-75-75-C-80-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/8x13B.bdf.png" alt="Preview of 8x13B.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>8x13B.bdf</td></tr>
+                    <tr><th>File Size</th><td>138.4 KB</td></tr>
+                    <tr><th>Characters</th><td>1141</td></tr>
+                    <tr><th>Size</th><td>13px / 13pt / 8x13</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Bold</td></tr>
+                    <tr><th>Copyright</th><td>Public domain font.  Share and enjoy.</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/8x13B.bdf" class="download-link" download>Download 8x13B.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="8x13o"
+                 data-filename="8x13o.bdf" 
+                 data-fontname="-misc-fixed-medium-o-normal--13-120-75-75-c-80-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="true">
+                <div class="font-name">
+                    8x13O
+                    <a href="#8x13o" class="anchor-link" onclick="copyAnchorLink('8x13o')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-Misc-Fixed-Medium-O-Normal--13-120-75-75-C-80-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/8x13O.bdf.png" alt="Preview of 8x13O.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>8x13O.bdf</td></tr>
+                    <tr><th>File Size</th><td>156.8 KB</td></tr>
+                    <tr><th>Characters</th><td>1295</td></tr>
+                    <tr><th>Size</th><td>13px / 13pt / 8x13</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium Oblique</td></tr>
+                    <tr><th>Copyright</th><td>Public domain font.  Share and enjoy.</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/8x13O.bdf" class="download-link" download>Download 8x13O.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="9x15"
+                 data-filename="9x15.bdf" 
+                 data-fontname="-misc-fixed-medium-r-normal--15-140-75-75-c-90-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    9x15
+                    <a href="#9x15" class="anchor-link" onclick="copyAnchorLink('9x15')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-Misc-Fixed-Medium-R-Normal--15-140-75-75-C-90-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/9x15.bdf.png" alt="Preview of 9x15.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>9x15.bdf</td></tr>
+                    <tr><th>File Size</th><td>747.7 KB</td></tr>
+                    <tr><th>Characters</th><td>4777</td></tr>
+                    <tr><th>Size</th><td>15px / 15pt / 9x15</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Copyright</th><td>Public domain font.  Share and enjoy.</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/9x15.bdf" class="download-link" download>Download 9x15.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="9x15b"
+                 data-filename="9x15b.bdf" 
+                 data-fontname="-misc-fixed-bold-r-normal--15-140-75-75-c-90-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="true" 
+                 data-italic="false">
+                <div class="font-name">
+                    9x15B
+                    <a href="#9x15b" class="anchor-link" onclick="copyAnchorLink('9x15b')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-Misc-Fixed-Bold-R-Normal--15-140-75-75-C-90-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/9x15B.bdf.png" alt="Preview of 9x15B.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>9x15B.bdf</td></tr>
+                    <tr><th>File Size</th><td>264.3 KB</td></tr>
+                    <tr><th>Characters</th><td>1688</td></tr>
+                    <tr><th>Size</th><td>15px / 11pt / 9x15</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Bold</td></tr>
+                    <tr><th>Copyright</th><td>Public domain font.  Share and enjoy.</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/9x15B.bdf" class="download-link" download>Download 9x15B.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="9x18"
+                 data-filename="9x18.bdf" 
+                 data-fontname="-misc-fixed-medium-r-normal--18-120-100-100-c-90-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    9x18
+                    <a href="#9x18" class="anchor-link" onclick="copyAnchorLink('9x18')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-Misc-Fixed-Medium-R-Normal--18-120-100-100-C-90-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/9x18.bdf.png" alt="Preview of 9x18.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>9x18.bdf</td></tr>
+                    <tr><th>File Size</th><td>815.4 KB</td></tr>
+                    <tr><th>Characters</th><td>4766</td></tr>
+                    <tr><th>Size</th><td>18px / 12pt / 9x18</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Copyright</th><td>Public domain font.  Share and enjoy.</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/9x18.bdf" class="download-link" download>Download 9x18.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="9x18b"
+                 data-filename="9x18b.bdf" 
+                 data-fontname="-misc-fixed-bold-r-normal--18-120-100-100-c-90-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="true" 
+                 data-italic="false">
+                <div class="font-name">
+                    9x18B
+                    <a href="#9x18b" class="anchor-link" onclick="copyAnchorLink('9x18b')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-Misc-Fixed-Bold-R-Normal--18-120-100-100-C-90-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/9x18B.bdf.png" alt="Preview of 9x18B.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>9x18B.bdf</td></tr>
+                    <tr><th>File Size</th><td>130.6 KB</td></tr>
+                    <tr><th>Characters</th><td>762</td></tr>
+                    <tr><th>Size</th><td>18px / 12pt / 9x18</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Bold</td></tr>
+                    <tr><th>Copyright</th><td>Public domain font.  Share and enjoy.</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/9x18B.bdf" class="download-link" download>Download 9x18B.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="clr6x12"
+                 data-filename="clr6x12.bdf" 
+                 data-fontname="-schumacher-clean-medium-r-normal--12-120-75-75-c-60-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    clR6x12
+                    <a href="#clr6x12" class="anchor-link" onclick="copyAnchorLink('clr6x12')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-Schumacher-Clean-Medium-R-Normal--12-120-75-75-C-60-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/clR6x12.bdf.png" alt="Preview of clR6x12.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>clR6x12.bdf</td></tr>
+                    <tr><th>File Size</th><td>142.5 KB</td></tr>
+                    <tr><th>Characters</th><td>1194</td></tr>
+                    <tr><th>Size</th><td>12px / 12pt / 6x12</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Copyright</th><td>Copyright 1989 Dale Schumacher, 1999 Robert Brady.</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/clR6x12.bdf" class="download-link" download>Download clR6x12.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="cozette"
+                 data-filename="cozette.bdf" 
+                 data-fontname="-slavfox-cozette-medium-r-normal--13-120-75-75-m-60-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    cozette
+                    <a href="#cozette" class="anchor-link" onclick="copyAnchorLink('cozette')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-slavfox-Cozette-Medium-R-Normal--13-120-75-75-M-60-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/cozette.bdf.png" alt="Preview of cozette.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>cozette.bdf</td></tr>
+                    <tr><th>File Size</th><td>657.7 KB</td></tr>
+                    <tr><th>Characters</th><td>5983</td></tr>
+                    <tr><th>Size</th><td>13px / 12pt / 14x15</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Copyright</th><td>(c) 2020-2025 Slavfox</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/cozette.bdf" class="download-link" download>Download cozette.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="creep"
+                 data-filename="creep.bdf" 
+                 data-fontname="-gbdfed-creep-regular-r-normal--16-120-96-96-m-4-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    creep
+                    <a href="#creep" class="anchor-link" onclick="copyAnchorLink('creep')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-gbdfed-creep-Regular-R-Normal--16-120-96-96-M-4-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/creep.bdf.png" alt="Preview of creep.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>creep.bdf</td></tr>
+                    <tr><th>File Size</th><td>83.5 KB</td></tr>
+                    <tr><th>Characters</th><td>830</td></tr>
+                    <tr><th>Size</th><td>16px / 12pt / 7x12</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Copyright</th><td>Copyright romeovs 2013</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/creep.bdf" class="download-link" download>Download creep.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="haxormedium-10"
+                 data-filename="haxormedium-10.bdf" 
+                 data-fontname="-ucw.cz-haxor-medium-r-normal--12-120-72-72-c-72-iso8859-2" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    HaxorMedium-10
+                    <a href="#haxormedium-10" class="anchor-link" onclick="copyAnchorLink('haxormedium-10')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-ucw.cz-Haxor-Medium-R-Normal--12-120-72-72-C-72-iso8859-2</div>
+                
+                <div class="font-preview">
+                    <img src="previews/HaxorMedium-10.bdf.png" alt="Preview of HaxorMedium-10.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>HaxorMedium-10.bdf</td></tr>
+                    <tr><th>File Size</th><td>22.8 KB</td></tr>
+                    <tr><th>Characters</th><td>199</td></tr>
+                    <tr><th>Size</th><td>11px / 11pt / 6x11</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Character Set</th><td>iso8859-2</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/HaxorMedium-10.bdf" class="download-link" download>Download HaxorMedium-10.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="haxormedium-11"
+                 data-filename="haxormedium-11.bdf" 
+                 data-fontname="-ucw.cz-haxor-medium-r-normal--12-120-72-72-c-72-iso8859-2" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    HaxorMedium-11
+                    <a href="#haxormedium-11" class="anchor-link" onclick="copyAnchorLink('haxormedium-11')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-ucw.cz-Haxor-Medium-R-Normal--12-120-72-72-C-72-iso8859-2</div>
+                
+                <div class="font-preview">
+                    <img src="previews/HaxorMedium-11.bdf.png" alt="Preview of HaxorMedium-11.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>HaxorMedium-11.bdf</td></tr>
+                    <tr><th>File Size</th><td>24.0 KB</td></tr>
+                    <tr><th>Characters</th><td>199</td></tr>
+                    <tr><th>Size</th><td>12px / 11pt / 7x13</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Character Set</th><td>iso8859-2</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/HaxorMedium-11.bdf" class="download-link" download>Download HaxorMedium-11.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="haxormedium-12"
+                 data-filename="haxormedium-12.bdf" 
+                 data-fontname="-ucw.cz-haxor-medium-r-normal--12-120-72-72-c-72-iso8859-2" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    HaxorMedium-12
+                    <a href="#haxormedium-12" class="anchor-link" onclick="copyAnchorLink('haxormedium-12')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-ucw.cz-Haxor-Medium-R-Normal--12-120-72-72-C-72-iso8859-2</div>
+                
+                <div class="font-preview">
+                    <img src="previews/HaxorMedium-12.bdf.png" alt="Preview of HaxorMedium-12.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>HaxorMedium-12.bdf</td></tr>
+                    <tr><th>File Size</th><td>24.6 KB</td></tr>
+                    <tr><th>Characters</th><td>199</td></tr>
+                    <tr><th>Size</th><td>12px / 12pt / 8x14</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Character Set</th><td>iso8859-2</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/HaxorMedium-12.bdf" class="download-link" download>Download HaxorMedium-12.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="haxormedium-13"
+                 data-filename="haxormedium-13.bdf" 
+                 data-fontname="-ucw.cz-haxor-medium-r-normal--13-120-72-72-c-72-iso8859-2" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    HaxorMedium-13
+                    <a href="#haxormedium-13" class="anchor-link" onclick="copyAnchorLink('haxormedium-13')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-ucw.cz-Haxor-Medium-R-Normal--13-120-72-72-C-72-iso8859-2</div>
+                
+                <div class="font-preview">
+                    <img src="previews/HaxorMedium-13.bdf.png" alt="Preview of HaxorMedium-13.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>HaxorMedium-13.bdf</td></tr>
+                    <tr><th>File Size</th><td>30.9 KB</td></tr>
+                    <tr><th>Characters</th><td>199</td></tr>
+                    <tr><th>Size</th><td>12px / 13pt / 9x15</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Character Set</th><td>iso8859-2</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/HaxorMedium-13.bdf" class="download-link" download>Download HaxorMedium-13.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="haxornarrow-15"
+                 data-filename="haxornarrow-15.bdf" 
+                 data-fontname="-ucw.cz-haxor-narrow-r-normal--15-120-72-72-m-72-iso8859-2" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    HaxorNarrow-15
+                    <a href="#haxornarrow-15" class="anchor-link" onclick="copyAnchorLink('haxornarrow-15')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-ucw.cz-Haxor-Narrow-R-Normal--15-120-72-72-M-72-iso8859-2</div>
+                
+                <div class="font-preview">
+                    <img src="previews/HaxorNarrow-15.bdf.png" alt="Preview of HaxorNarrow-15.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>HaxorNarrow-15.bdf</td></tr>
+                    <tr><th>File Size</th><td>22.2 KB</td></tr>
+                    <tr><th>Characters</th><td>199</td></tr>
+                    <tr><th>Size</th><td>15pt / 8x17</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Normal</td></tr>
+                    <tr><th>Character Set</th><td>iso8859-2</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/HaxorNarrow-15.bdf" class="download-link" download>Download HaxorNarrow-15.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="haxornarrow-16"
+                 data-filename="haxornarrow-16.bdf" 
+                 data-fontname="-ucw.cz-haxor-narrow-r-normal--16-120-72-72-m-72-iso8859-2" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    HaxorNarrow-16
+                    <a href="#haxornarrow-16" class="anchor-link" onclick="copyAnchorLink('haxornarrow-16')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-ucw.cz-Haxor-Narrow-R-Normal--16-120-72-72-M-72-iso8859-2</div>
+                
+                <div class="font-preview">
+                    <img src="previews/HaxorNarrow-16.bdf.png" alt="Preview of HaxorNarrow-16.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>HaxorNarrow-16.bdf</td></tr>
+                    <tr><th>File Size</th><td>23.0 KB</td></tr>
+                    <tr><th>Characters</th><td>199</td></tr>
+                    <tr><th>Size</th><td>16px / 13pt / 9x21</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Normal</td></tr>
+                    <tr><th>Character Set</th><td>iso8859-2</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/HaxorNarrow-16.bdf" class="download-link" download>Download HaxorNarrow-16.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="haxornarrow-17"
+                 data-filename="haxornarrow-17.bdf" 
+                 data-fontname="-ucw.cz-haxor-narrow-r-normal--18-120-72-72-m-72-iso8859-2" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    HaxorNarrow-17
+                    <a href="#haxornarrow-17" class="anchor-link" onclick="copyAnchorLink('haxornarrow-17')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-ucw.cz-Haxor-Narrow-R-Normal--18-120-72-72-M-72-iso8859-2</div>
+                
+                <div class="font-preview">
+                    <img src="previews/HaxorNarrow-17.bdf.png" alt="Preview of HaxorNarrow-17.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>HaxorNarrow-17.bdf</td></tr>
+                    <tr><th>File Size</th><td>23.5 KB</td></tr>
+                    <tr><th>Characters</th><td>199</td></tr>
+                    <tr><th>Size</th><td>18px / 13pt / 9x21</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Normal</td></tr>
+                    <tr><th>Character Set</th><td>iso8859-2</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/HaxorNarrow-17.bdf" class="download-link" download>Download HaxorNarrow-17.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="helvr12-copy"
+                 data-filename="helvr12 copy.bdf" 
+                 data-fontname="-adobe-helvetica-medium-r-normal--12-120-75-75-p-67-iso10646-1" 
+                 data-spacing="Proportional" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    helvR12 copy
+                    <a href="#helvr12-copy" class="anchor-link" onclick="copyAnchorLink('helvr12-copy')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-Adobe-Helvetica-Medium-R-Normal--12-120-75-75-P-67-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/helvR12 copy.bdf.png" alt="Preview of helvR12 copy.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>helvR12 copy.bdf</td></tr>
+                    <tr><th>File Size</th><td>229.1 KB</td></tr>
+                    <tr><th>Characters</th><td>2000</td></tr>
+                    <tr><th>Size</th><td>12px / 12pt / 14x15</td></tr>
+                    <tr><th>Spacing</th><td>Proportional</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Copyright</th><td>Copyright (c) 1984, 1987 Adobe Systems Incorporated. All Rights Reserved. Copyright (c) 1988, 1991 Digital Equipment Corporation. All Rights Reserved.</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/helvR12 copy.bdf" class="download-link" download>Download helvR12 copy.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="helvr12"
+                 data-filename="helvr12.bdf" 
+                 data-fontname="-adobe-helvetica-medium-r-normal--12-120-75-75-p-67-iso10646-1" 
+                 data-spacing="Proportional" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    helvR12
+                    <a href="#helvr12" class="anchor-link" onclick="copyAnchorLink('helvr12')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-Adobe-Helvetica-Medium-R-Normal--12-120-75-75-P-67-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/helvR12.bdf.png" alt="Preview of helvR12.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>helvR12.bdf</td></tr>
+                    <tr><th>File Size</th><td>229.1 KB</td></tr>
+                    <tr><th>Characters</th><td>2000</td></tr>
+                    <tr><th>Size</th><td>12px / 12pt / 14x15</td></tr>
+                    <tr><th>Spacing</th><td>Proportional</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Copyright</th><td>Copyright (c) 1984, 1987 Adobe Systems Incorporated. All Rights Reserved. Copyright (c) 1988, 1991 Digital Equipment Corporation. All Rights Reserved.</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/helvR12.bdf" class="download-link" download>Download helvR12.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="knxt"
+                 data-filename="knxt.bdf" 
+                 data-fontname="-k-knxt-medium-r-normal--20-200-72-72-c-100-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    knxt
+                    <a href="#knxt" class="anchor-link" onclick="copyAnchorLink('knxt')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-k-knxt-Medium-R-Normal--20-200-72-72-C-100-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/knxt.bdf.png" alt="Preview of knxt.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>knxt.bdf</td></tr>
+                    <tr><th>File Size</th><td>492.4 KB</td></tr>
+                    <tr><th>Characters</th><td>2743</td></tr>
+                    <tr><th>Size</th><td>20px / 20pt / 9x20</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Copyright</th><td>Konstantin Bytensky</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/knxt.bdf" class="download-link" download>Download knxt.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="logisoso46"
+                 data-filename="logisoso46.bdf" 
+                 data-fontname="-freetype-logisoso-medium-r-normal--66-660-72-72-p-77-iso10646-1" 
+                 data-spacing="Proportional" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    logisoso46
+                    <a href="#logisoso46" class="anchor-link" onclick="copyAnchorLink('logisoso46')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-FreeType-Logisoso-Medium-R-Normal--66-660-72-72-P-77-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/logisoso46.bdf.png" alt="Preview of logisoso46.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>logisoso46.bdf</td></tr>
+                    <tr><th>File Size</th><td>92.1 KB</td></tr>
+                    <tr><th>Characters</th><td>527</td></tr>
+                    <tr><th>Size</th><td>66px / 66pt / 178x68</td></tr>
+                    <tr><th>Spacing</th><td>Proportional</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Copyright</th><td>Created by Mathieu Gabiot with FontForge 2.0 (http://fontforge.sf.net) - Brussels - 2009</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/logisoso46.bdf" class="download-link" download>Download logisoso46.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="peep-10x20"
+                 data-filename="peep-10x20.bdf" 
+                 data-fontname="-zevv-peep-medium-r-normal--20-175-75-75-c-100-iso8859-15" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    peep-10x20
+                    <a href="#peep-10x20" class="anchor-link" onclick="copyAnchorLink('peep-10x20')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-zevv-peep-Medium-R-Normal--20-175-75-75-C-100-ISO8859-15</div>
+                
+                <div class="font-preview">
+                    <img src="previews/peep-10x20.bdf.png" alt="Preview of peep-10x20.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>peep-10x20.bdf</td></tr>
+                    <tr><th>File Size</th><td>39.9 KB</td></tr>
+                    <tr><th>Characters</th><td>192</td></tr>
+                    <tr><th>Size</th><td>20px / 20pt / 10x20</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Copyright</th><td>Zevv</td></tr>
+                    <tr><th>Character Set</th><td>ISO8859-15</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/peep-10x20.bdf" class="download-link" download>Download peep-10x20.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="psevdoazbukamedium-12"
+                 data-filename="psevdoazbukamedium-12.bdf" 
+                 data-fontname="-ucw.cz-psevdoazbuka-medium-r-normal--12-120-72-72-c-72-iso8859-2" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    PsevdoAzbukaMedium-12
+                    <a href="#psevdoazbukamedium-12" class="anchor-link" onclick="copyAnchorLink('psevdoazbukamedium-12')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-ucw.cz-PsevdoAzbuka-Medium-R-Normal--12-120-72-72-C-72-iso8859-2</div>
+                
+                <div class="font-preview">
+                    <img src="previews/PsevdoAzbukaMedium-12.bdf.png" alt="Preview of PsevdoAzbukaMedium-12.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>PsevdoAzbukaMedium-12.bdf</td></tr>
+                    <tr><th>File Size</th><td>24.5 KB</td></tr>
+                    <tr><th>Characters</th><td>199</td></tr>
+                    <tr><th>Size</th><td>12px / 12pt / 8x14</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Character Set</th><td>iso8859-2</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/PsevdoAzbukaMedium-12.bdf" class="download-link" download>Download PsevdoAzbukaMedium-12.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="scientifica-11"
+                 data-filename="scientifica-11.bdf" 
+                 data-fontname="-nerdypepper-scientifica-medium-r-normal--11-80-100-100-c-50-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    scientifica-11
+                    <a href="#scientifica-11" class="anchor-link" onclick="copyAnchorLink('scientifica-11')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-nerdypepper-scientifica-medium-r-normal--11-80-100-100-C-50-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/scientifica-11.bdf.png" alt="Preview of scientifica-11.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>scientifica-11.bdf</td></tr>
+                    <tr><th>File Size</th><td>109.5 KB</td></tr>
+                    <tr><th>Characters</th><td>1070</td></tr>
+                    <tr><th>Size</th><td>11px / 11pt / 5x12</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Copyright</th><td>Copyright (c) 2016, romeovs</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/scientifica-11.bdf" class="download-link" download>Download scientifica-11.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="scientificabold-11"
+                 data-filename="scientificabold-11.bdf" 
+                 data-fontname="-nerdypepper-scientifica-medium-r-normal--11-80-100-100-c-50-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="true" 
+                 data-italic="false">
+                <div class="font-name">
+                    scientificaBold-11
+                    <a href="#scientificabold-11" class="anchor-link" onclick="copyAnchorLink('scientificabold-11')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-nerdypepper-scientifica-medium-r-normal--11-80-100-100-C-50-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/scientificaBold-11.bdf.png" alt="Preview of scientificaBold-11.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>scientificaBold-11.bdf</td></tr>
+                    <tr><th>File Size</th><td>99.2 KB</td></tr>
+                    <tr><th>Characters</th><td>973</td></tr>
+                    <tr><th>Size</th><td>11px / 11pt / 5x12</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Bold</td></tr>
+                    <tr><th>Copyright</th><td>Copyright (c) 2016, romeovs</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/scientificaBold-11.bdf" class="download-link" download>Download scientificaBold-11.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="scientificaitalic-11"
+                 data-filename="scientificaitalic-11.bdf" 
+                 data-fontname="-nerdypepper-scientifica-medium-r-normal--11-80-100-100-c-50-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="true">
+                <div class="font-name">
+                    scientificaItalic-11
+                    <a href="#scientificaitalic-11" class="anchor-link" onclick="copyAnchorLink('scientificaitalic-11')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-nerdypepper-scientifica-medium-r-normal--11-80-100-100-C-50-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/scientificaItalic-11.bdf.png" alt="Preview of scientificaItalic-11.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>scientificaItalic-11.bdf</td></tr>
+                    <tr><th>File Size</th><td>109.5 KB</td></tr>
+                    <tr><th>Characters</th><td>1070</td></tr>
+                    <tr><th>Size</th><td>11px / 11pt / 5x12</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium Italic</td></tr>
+                    <tr><th>Copyright</th><td>Copyright (c) 2016, romeovs</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/scientificaItalic-11.bdf" class="download-link" download>Download scientificaItalic-11.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="sinclair"
+                 data-filename="sinclair.bdf" 
+                 data-fontname="-sinclair-zxspectrum-medium-r-normal--8-80-75-75-c-80-iso8859-1" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    sinclair
+                    <a href="#sinclair" class="anchor-link" onclick="copyAnchorLink('sinclair')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-Sinclair-ZXSpectrum-Medium-R-Normal--8-80-75-75-C-80-ISO8859-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/sinclair.bdf.png" alt="Preview of sinclair.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>sinclair.bdf</td></tr>
+                    <tr><th>File Size</th><td>10.1 KB</td></tr>
+                    <tr><th>Characters</th><td>96</td></tr>
+                    <tr><th>Size</th><td>8px / 8pt / 8x8</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/sinclair.bdf" class="download-link" download>Download sinclair.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="spleen-12x24"
+                 data-filename="spleen-12x24.bdf" 
+                 data-fontname="-misc-spleen-medium-r-normal--24-240-72-72-c-120-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    spleen-12x24
+                    <a href="#spleen-12x24" class="anchor-link" onclick="copyAnchorLink('spleen-12x24')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-misc-spleen-medium-r-normal--24-240-72-72-C-120-iso10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/spleen-12x24.bdf.png" alt="Preview of spleen-12x24.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>spleen-12x24.bdf</td></tr>
+                    <tr><th>File Size</th><td>42.2 KB</td></tr>
+                    <tr><th>Characters</th><td>192</td></tr>
+                    <tr><th>Size</th><td>24px / 24pt / 12x24</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Normal</td></tr>
+                    <tr><th>Copyright</th><td>Copyright (c) 2018-2019, Frederic Cambus</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/spleen-12x24.bdf" class="download-link" download>Download spleen-12x24.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="spleen-16x32"
+                 data-filename="spleen-16x32.bdf" 
+                 data-fontname="-misc-spleen-medium-r-normal--32-320-72-72-c-160-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    spleen-16x32
+                    <a href="#spleen-16x32" class="anchor-link" onclick="copyAnchorLink('spleen-16x32')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-misc-spleen-medium-r-normal--32-320-72-72-C-160-iso10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/spleen-16x32.bdf.png" alt="Preview of spleen-16x32.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>spleen-16x32.bdf</td></tr>
+                    <tr><th>File Size</th><td>49.7 KB</td></tr>
+                    <tr><th>Characters</th><td>192</td></tr>
+                    <tr><th>Size</th><td>32px / 32pt / 16x32</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Normal</td></tr>
+                    <tr><th>Copyright</th><td>Copyright (c) 2018-2019, Frederic Cambus</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/spleen-16x32.bdf" class="download-link" download>Download spleen-16x32.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="spleen-32x64"
+                 data-filename="spleen-32x64.bdf" 
+                 data-fontname="-misc-spleen-medium-r-normal--64-640-72-72-c-320-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    spleen-32x64
+                    <a href="#spleen-32x64" class="anchor-link" onclick="copyAnchorLink('spleen-32x64')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-misc-spleen-medium-r-normal--64-640-72-72-C-320-iso10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/spleen-32x64.bdf.png" alt="Preview of spleen-32x64.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>spleen-32x64.bdf</td></tr>
+                    <tr><th>File Size</th><td>127.9 KB</td></tr>
+                    <tr><th>Characters</th><td>192</td></tr>
+                    <tr><th>Size</th><td>64px / 64pt / 32x64</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Normal</td></tr>
+                    <tr><th>Copyright</th><td>Copyright (c) 2018-2019, Frederic Cambus</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/spleen-32x64.bdf" class="download-link" download>Download spleen-32x64.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="spleen-5x8"
+                 data-filename="spleen-5x8.bdf" 
+                 data-fontname="-misc-spleen-medium-r-normal--8-80-72-72-c-50-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    spleen-5x8
+                    <a href="#spleen-5x8" class="anchor-link" onclick="copyAnchorLink('spleen-5x8')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-misc-spleen-medium-r-normal--8-80-72-72-C-50-iso10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/spleen-5x8.bdf.png" alt="Preview of spleen-5x8.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>spleen-5x8.bdf</td></tr>
+                    <tr><th>File Size</th><td>23.6 KB</td></tr>
+                    <tr><th>Characters</th><td>192</td></tr>
+                    <tr><th>Size</th><td>8px / 8pt / 5x8</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Normal</td></tr>
+                    <tr><th>Copyright</th><td>Copyright (c) 2018-2019, Frederic Cambus</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/spleen-5x8.bdf" class="download-link" download>Download spleen-5x8.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="spleen-8x16"
+                 data-filename="spleen-8x16.bdf" 
+                 data-fontname="-misc-spleen-medium-r-normal--16-160-72-72-c-80-iso10646-1" 
+                 data-spacing="Monospace" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    spleen-8x16
+                    <a href="#spleen-8x16" class="anchor-link" onclick="copyAnchorLink('spleen-8x16')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-misc-spleen-medium-r-normal--16-160-72-72-C-80-iso10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/spleen-8x16.bdf.png" alt="Preview of spleen-8x16.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>spleen-8x16.bdf</td></tr>
+                    <tr><th>File Size</th><td>28.3 KB</td></tr>
+                    <tr><th>Characters</th><td>192</td></tr>
+                    <tr><th>Size</th><td>16px / 16pt / 8x16</td></tr>
+                    <tr><th>Spacing</th><td>Monospace</td></tr>
+                    <tr><th>Weight/Style</th><td>Normal</td></tr>
+                    <tr><th>Copyright</th><td>Copyright (c) 2018-2019, Frederic Cambus</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/spleen-8x16.bdf" class="download-link" download>Download spleen-8x16.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="tahoma-10"
+                 data-filename="tahoma-10.bdf" 
+                 data-fontname="-fontforge-tahoma-book-r-normal--10-100-75-75-p-57-iso10646-1" 
+                 data-spacing="Proportional" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    tahoma-10
+                    <a href="#tahoma-10" class="anchor-link" onclick="copyAnchorLink('tahoma-10')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-FontForge-Tahoma-Book-R-Normal--10-100-75-75-P-57-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/tahoma-10.bdf.png" alt="Preview of tahoma-10.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>tahoma-10.bdf</td></tr>
+                    <tr><th>File Size</th><td>47.1 KB</td></tr>
+                    <tr><th>Characters</th><td>450</td></tr>
+                    <tr><th>Size</th><td>10px / 10pt / 14x12</td></tr>
+                    <tr><th>Spacing</th><td>Proportional</td></tr>
+                    <tr><th>Weight/Style</th><td>Normal</td></tr>
+                    <tr><th>Copyright</th><td>Copyright (c) 2004 Larry Snyder, Based on Bitstream Vera Sans Copyright (c) 2003 by Bitstream, Inc. Font renamed in accordance with former's license. Please do not contact Bitstream Inc. for any reason regarding this font.</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/tahoma-10.bdf" class="download-link" download>Download tahoma-10.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="tahoma-11"
+                 data-filename="tahoma-11.bdf" 
+                 data-fontname="-fontforge-tahoma-normal-r-normal--11-80-96-96-p-62-iso10646-1" 
+                 data-spacing="Proportional" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    tahoma-11
+                    <a href="#tahoma-11" class="anchor-link" onclick="copyAnchorLink('tahoma-11')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-FontForge-Tahoma-Normal-R-Normal--11-80-96-96-P-62-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/tahoma-11.bdf.png" alt="Preview of tahoma-11.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>tahoma-11.bdf</td></tr>
+                    <tr><th>File Size</th><td>47.9 KB</td></tr>
+                    <tr><th>Characters</th><td>448</td></tr>
+                    <tr><th>Size</th><td>11px / 8pt / 16x14</td></tr>
+                    <tr><th>Spacing</th><td>Proportional</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/tahoma-11.bdf" class="download-link" download>Download tahoma-11.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="tahoma-12"
+                 data-filename="tahoma-12.bdf" 
+                 data-fontname="-fontforge-tahoma-normal-r-normal--12-90-96-96-p-70-iso10646-1" 
+                 data-spacing="Proportional" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    tahoma-12
+                    <a href="#tahoma-12" class="anchor-link" onclick="copyAnchorLink('tahoma-12')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-FontForge-Tahoma-Normal-R-Normal--12-90-96-96-P-70-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/tahoma-12.bdf.png" alt="Preview of tahoma-12.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>tahoma-12.bdf</td></tr>
+                    <tr><th>File Size</th><td>38.2 KB</td></tr>
+                    <tr><th>Characters</th><td>348</td></tr>
+                    <tr><th>Size</th><td>12px / 9pt / 17x15</td></tr>
+                    <tr><th>Spacing</th><td>Proportional</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/tahoma-12.bdf" class="download-link" download>Download tahoma-12.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="tahoma-13"
+                 data-filename="tahoma-13.bdf" 
+                 data-fontname="-fontforge-tahoma-normal-r-normal--13-100-96-96-p-73-iso10646-1" 
+                 data-spacing="Proportional" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    tahoma-13
+                    <a href="#tahoma-13" class="anchor-link" onclick="copyAnchorLink('tahoma-13')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-FontForge-Tahoma-Normal-R-Normal--13-100-96-96-P-73-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/tahoma-13.bdf.png" alt="Preview of tahoma-13.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>tahoma-13.bdf</td></tr>
+                    <tr><th>File Size</th><td>38.5 KB</td></tr>
+                    <tr><th>Characters</th><td>348</td></tr>
+                    <tr><th>Size</th><td>13px / 10pt / 17x16</td></tr>
+                    <tr><th>Spacing</th><td>Proportional</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/tahoma-13.bdf" class="download-link" download>Download tahoma-13.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="tahoma-15"
+                 data-filename="tahoma-15.bdf" 
+                 data-fontname="-fontforge-tahoma-normal-r-normal--15-110-96-96-p-85-iso10646-1" 
+                 data-spacing="Proportional" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    tahoma-15
+                    <a href="#tahoma-15" class="anchor-link" onclick="copyAnchorLink('tahoma-15')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-FontForge-Tahoma-Normal-R-Normal--15-110-96-96-P-85-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/tahoma-15.bdf.png" alt="Preview of tahoma-15.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>tahoma-15.bdf</td></tr>
+                    <tr><th>File Size</th><td>41.7 KB</td></tr>
+                    <tr><th>Characters</th><td>348</td></tr>
+                    <tr><th>Size</th><td>15px / 11pt / 21x18</td></tr>
+                    <tr><th>Spacing</th><td>Proportional</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/tahoma-15.bdf" class="download-link" download>Download tahoma-15.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="tahoma-16"
+                 data-filename="tahoma-16.bdf" 
+                 data-fontname="-fontforge-tahoma-normal-r-normal--16-120-96-96-p-93-iso10646-1" 
+                 data-spacing="Proportional" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    tahoma-16
+                    <a href="#tahoma-16" class="anchor-link" onclick="copyAnchorLink('tahoma-16')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-FontForge-Tahoma-Normal-R-Normal--16-120-96-96-P-93-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/tahoma-16.bdf.png" alt="Preview of tahoma-16.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>tahoma-16.bdf</td></tr>
+                    <tr><th>File Size</th><td>43.5 KB</td></tr>
+                    <tr><th>Characters</th><td>348</td></tr>
+                    <tr><th>Size</th><td>16px / 12pt / 22x20</td></tr>
+                    <tr><th>Spacing</th><td>Proportional</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/tahoma-16.bdf" class="download-link" download>Download tahoma-16.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="tahoma-8"
+                 data-filename="tahoma-8.bdf" 
+                 data-fontname="-fontforge-tahoma-book-r-normal--8-80-75-75-p-43-iso10646-1" 
+                 data-spacing="Proportional" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    tahoma-8
+                    <a href="#tahoma-8" class="anchor-link" onclick="copyAnchorLink('tahoma-8')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-FontForge-Tahoma-Book-R-Normal--8-80-75-75-P-43-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/tahoma-8.bdf.png" alt="Preview of tahoma-8.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>tahoma-8.bdf</td></tr>
+                    <tr><th>File Size</th><td>45.5 KB</td></tr>
+                    <tr><th>Characters</th><td>450</td></tr>
+                    <tr><th>Size</th><td>8px / 8pt / 11x10</td></tr>
+                    <tr><th>Spacing</th><td>Proportional</td></tr>
+                    <tr><th>Weight/Style</th><td>Normal</td></tr>
+                    <tr><th>Copyright</th><td>Copyright (c) 2004 Larry Snyder, Based on Bitstream Vera Sans Copyright (c) 2003 by Bitstream, Inc. Font renamed in accordance with former's license. Please do not contact Bitstream Inc. for any reason regarding this font.</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/tahoma-8.bdf" class="download-link" download>Download tahoma-8.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="tahoma-9"
+                 data-filename="tahoma-9.bdf" 
+                 data-fontname="-fontforge-tahoma-book-r-normal--9-90-75-75-p-54-iso10646-1" 
+                 data-spacing="Proportional" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    tahoma-9
+                    <a href="#tahoma-9" class="anchor-link" onclick="copyAnchorLink('tahoma-9')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-FontForge-Tahoma-Book-R-Normal--9-90-75-75-P-54-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/tahoma-9.bdf.png" alt="Preview of tahoma-9.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>tahoma-9.bdf</td></tr>
+                    <tr><th>File Size</th><td>46.5 KB</td></tr>
+                    <tr><th>Characters</th><td>450</td></tr>
+                    <tr><th>Size</th><td>9px / 9pt / 13x11</td></tr>
+                    <tr><th>Spacing</th><td>Proportional</td></tr>
+                    <tr><th>Weight/Style</th><td>Normal</td></tr>
+                    <tr><th>Copyright</th><td>Copyright (c) 2004 Larry Snyder, Based on Bitstream Vera Sans Copyright (c) 2003 by Bitstream, Inc. Font renamed in accordance with former's license. Please do not contact Bitstream Inc. for any reason regarding this font.</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/tahoma-9.bdf" class="download-link" download>Download tahoma-9.bdf</a>
+            </div>
+
+            <div class="font-card" 
+                 id="tom-thumb"
+                 data-filename="tom-thumb.bdf" 
+                 data-fontname="-raccoon-fixed4x6-medium-r-normal--6-60-75-75-p-40-iso10646-1" 
+                 data-spacing="Proportional" 
+                 data-bold="false" 
+                 data-italic="false">
+                <div class="font-name">
+                    tom-thumb
+                    <a href="#tom-thumb" class="anchor-link" onclick="copyAnchorLink('tom-thumb')" title="Copy link to this font">🔗</a>
+                </div>
+                <div class="font-descriptor">-Raccoon-Fixed4x6-Medium-R-Normal--6-60-75-75-P-40-ISO10646-1</div>
+                
+                <div class="font-preview">
+                    <img src="previews/tom-thumb.bdf.png" alt="Preview of tom-thumb.bdf" loading="lazy">
+                </div>
+                
+                <table class="metadata-table">
+                    <tr><th>Filename</th><td>tom-thumb.bdf</td></tr>
+                    <tr><th>File Size</th><td>19.5 KB</td></tr>
+                    <tr><th>Characters</th><td>203</td></tr>
+                    <tr><th>Size</th><td>6px / 6pt / 3x6</td></tr>
+                    <tr><th>Spacing</th><td>Proportional</td></tr>
+                    <tr><th>Weight/Style</th><td>Medium</td></tr>
+                    <tr><th>Copyright</th><td>MIT</td></tr>
+                    <tr><th>Character Set</th><td>ISO10646-1</td></tr>
+                </table>
+                
+                <a href="https://raw.githubusercontent.com/ha1tch/bdf-fonts/refs/heads/main/fonts/tom-thumb.bdf" class="download-link" download>Download tom-thumb.bdf</a>
+            </div>
+        </div>
+        
+        <div class="generated-info">
+            Generated on 2025-10-20 14:04:22
+        </div>
+    </div>
+
+    <script>
+        // Filter functionality
+        function applyFilters() {
+            const searchText = document.getElementById('searchText').value.toLowerCase();
+            const spacingFilter = document.getElementById('spacingFilter').value;
+            const boldFilter = document.getElementById('boldFilter').checked;
+            const italicFilter = document.getElementById('italicFilter').checked;
+            
+            const fontCards = document.querySelectorAll('.font-card');
+            let visibleCount = 0;
+            
+            fontCards.forEach(card => {
+                let visible = true;
+                
+                // Text search filter
+                if (searchText) {
+                    const filename = card.getAttribute('data-filename');
+                    const fontname = card.getAttribute('data-fontname');
+                    if (!filename.includes(searchText) && !fontname.includes(searchText)) {
+                        visible = false;
+                    }
+                }
+                
+                // Spacing filter
+                if (spacingFilter && card.getAttribute('data-spacing') !== spacingFilter) {
+                    visible = false;
+                }
+                
+                // Bold filter
+                if (boldFilter && card.getAttribute('data-bold') !== 'true') {
+                    visible = false;
+                }
+                
+                // Italic filter
+                if (italicFilter && card.getAttribute('data-italic') !== 'true') {
+                    visible = false;
+                }
+                
+                if (visible) {
+                    card.classList.remove('hidden');
+                    visibleCount++;
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+            
+            // Update results info
+            const resultsInfo = document.getElementById('resultsInfo');
+            const totalCount = fontCards.length;
+            if (visibleCount === totalCount) {
+                resultsInfo.textContent = `Showing all ${totalCount} fonts`;
+            } else {
+                resultsInfo.textContent = `Showing ${visibleCount} of ${totalCount} fonts`;
+            }
+        }
+        
+        function clearAllFilters() {
+            document.getElementById('searchText').value = '';
+            document.getElementById('spacingFilter').value = '';
+            document.getElementById('boldFilter').checked = false;
+            document.getElementById('italicFilter').checked = false;
+            applyFilters();
+        }
+        
+        function copyAnchorLink(fontId) {
+            const url = window.location.origin + window.location.pathname + '#' + fontId;
+            
+            // Update the URL without scrolling
+            window.history.replaceState(null, null, '#' + fontId);
+            
+            // Try to copy to clipboard
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(() => {
+                    // Visual feedback could be added here
+                }).catch(() => {
+                    // Fallback handled below
+                });
+            }
+            
+            // Scroll to the font smoothly
+            document.getElementById(fontId).scrollIntoView({ behavior: 'smooth', block: 'center' });
+            
+            return false; // Prevent default anchor behavior
+        }
+        
+        function handleAnchorOnLoad() {
+            const hash = window.location.hash.substring(1); // Remove the #
+            if (hash) {
+                const targetCard = document.getElementById(hash);
+                if (targetCard) {
+                    // Clear all filters first
+                    clearAllFilters();
+                    
+                    // Show only the targeted font
+                    const allCards = document.querySelectorAll('.font-card');
+                    allCards.forEach(card => {
+                        if (card.id === hash) {
+                            card.classList.remove('hidden');
+                        } else {
+                            card.classList.add('hidden');
+                        }
+                    });
+                    
+                    // Update results info
+                    document.getElementById('resultsInfo').textContent = 'Showing 1 font (filtered by link)';
+                    
+                    // Add a "Show All" button
+                    let showAllBtn = document.getElementById('showAllBtn');
+                    if (!showAllBtn) {
+                        showAllBtn = document.createElement('button');
+                        showAllBtn.id = 'showAllBtn';
+                        showAllBtn.textContent = 'Show All Fonts';
+                        showAllBtn.className = 'clear-filters';
+                        showAllBtn.style.marginLeft = '10px';
+                        showAllBtn.onclick = () => {
+                            clearAllFilters();
+                            showAllBtn.remove();
+                            window.history.replaceState(null, null, window.location.pathname);
+                        };
+                        document.getElementById('resultsInfo').appendChild(showAllBtn);
+                    }
+                    
+                    // Scroll to the font smoothly
+                    targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        }
+        
+        // Event listeners
+        document.getElementById('searchText').addEventListener('input', function() {
+            // Reset other filters when user starts typing
+            if (this.value.length > 0) {
+                document.getElementById('spacingFilter').value = '';
+                document.getElementById('boldFilter').checked = false;
+                document.getElementById('italicFilter').checked = false;
+            }
+            applyFilters();
+        });
+        document.getElementById('spacingFilter').addEventListener('change', applyFilters);
+        document.getElementById('boldFilter').addEventListener('change', applyFilters);
+        document.getElementById('italicFilter').addEventListener('change', applyFilters);
+        
+        // Initialize filters and handle anchors on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            applyFilters();
+            handleAnchorOnLoad();
+        });
+    </script>
+</body>
+</html>
